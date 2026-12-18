@@ -1,5 +1,5 @@
-import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GraffitiWallBackdrop } from '../components/CampusGraffitiArt'
 import { ListingCard } from '../components/ListingCard'
@@ -18,10 +18,24 @@ const INITIAL_FILTERS: FeedFilters = {
   sortBy: 'newest',
 }
 
+const PRICE_PRESETS = [
+  { label: 'Under ₹500', min: '', max: '500' },
+  { label: '₹500 – ₹2,500', min: '500', max: '2500' },
+  { label: '₹2,500+', min: '2500', max: '' },
+  { label: 'Free', min: '0', max: '0' },
+]
+
 export function HomeFeedPage() {
-  const { listings, loading } = useMarketplace()
+  const { listings, loading, feedResetTick } = useMarketplace()
   const [filters, setFilters] = useState<FeedFilters>(INITIAL_FILTERS)
   const [showMoreFilters, setShowMoreFilters] = useState(false)
+
+  useEffect(() => {
+    if (feedResetTick > 0) {
+      setFilters(INITIAL_FILTERS)
+      setShowMoreFilters(false)
+    }
+  }, [feedResetTick])
 
   const filteredListings = useMemo(() => {
     const q = filters.query.trim().toLowerCase()
@@ -59,8 +73,16 @@ export function HomeFeedPage() {
     (filters.maxPrice !== '' ? 1 : 0) +
     (!filters.includeSold ? 1 : 0)
 
+  const hasAnyFilterOrSearch =
+    activeFilterCount > 0 || filters.query.trim() !== '' || filters.sortBy !== 'newest'
+
   const availableListings = listings.filter((l) => l.status === 'available')
   const featuredSpotlight = availableListings.slice(0, 4)
+
+  function handleResetAll() {
+    setFilters(INITIAL_FILTERS)
+    setShowMoreFilters(false)
+  }
 
   return (
     <div id="top" className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
@@ -68,39 +90,21 @@ export function HomeFeedPage() {
       <section className="minimal-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
         <GraffitiWallBackdrop variant="home" />
 
-        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1 text-xs font-semibold text-[#1B263B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
-              <span className="font-price">{availableListings.length}</span> active · RSCOE
+        <div className="relative z-10 max-w-xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1 text-xs font-semibold text-[#1B263B]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
+            <span className="font-price">{availableListings.length}</span> active · RSCOE
+          </span>
+
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-5xl">
+            CampusWheels{' '}
+            <span className="bg-gradient-to-r from-[#0D1B2A] via-[#415A77] to-[#778D7A] bg-clip-text text-transparent">
+              RSCOE
             </span>
-
-            <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-5xl">
-              CampusWheels{' '}
-              <span className="bg-gradient-to-r from-[#0D1B2A] via-[#415A77] to-[#778D7A] bg-clip-text text-transparent">
-                RSCOE
-              </span>
-            </h1>
-            <p className="mt-2.5 text-sm text-[#415A77] sm:text-base">
-              Verified student marketplace for bikes, sneakers, textbooks, and dorm gear.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2.5">
-            <a
-              href="#marketplace-feed"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-5 py-2 text-sm font-semibold text-[#0D1B2A] transition hover:border-[#415A77]"
-            >
-              Browse
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              to="/post"
-              className="primary-btn inline-flex min-h-[42px] items-center rounded-full px-5 py-2 text-sm font-semibold"
-            >
-              + Sell Item
-            </Link>
-          </div>
+          </h1>
+          <p className="mt-2.5 text-sm text-[#415A77] sm:text-base">
+            Verified student marketplace for bikes, sneakers, textbooks, and dorm gear.
+          </p>
         </div>
 
         {/* Search & Filter Row */}
@@ -131,12 +135,16 @@ export function HomeFeedPage() {
             type="button"
             aria-expanded={showMoreFilters}
             onClick={() => setShowMoreFilters((v) => !v)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-5 py-2 text-sm font-semibold text-[#0D1B2A] transition hover:border-[#415A77]"
+            className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold transition ${
+              showMoreFilters
+                ? 'border-[#0D1B2A] bg-[#0D1B2A] text-[#F4F1DE]'
+                : 'border-[#D4C4A8] bg-[#FFFEF9] text-[#0D1B2A] hover:border-[#415A77]'
+            }`}
           >
-            <SlidersHorizontal className="h-4 w-4 text-[#415A77]" />
+            <SlidersHorizontal className="h-4 w-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="font-price rounded-full bg-[#0D1B2A] px-2 py-0.5 text-xs font-semibold text-[#F4F1DE]">
+              <span className="font-price rounded-full bg-[#415A77] px-2 py-0.5 text-xs font-semibold text-[#F4F1DE]">
                 {activeFilterCount}
               </span>
             )}
@@ -285,40 +293,57 @@ export function HomeFeedPage() {
                 />
                 Show Sold
               </label>
-              <button
-                type="button"
-                onClick={() => setFilters(INITIAL_FILTERS)}
-                className="min-h-[38px] cursor-pointer rounded-xl border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] transition hover:border-[#415A77]"
-              >
-                Reset
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleResetAll}
+                  className="min-h-[38px] flex-1 cursor-pointer rounded-xl border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] transition hover:border-[#415A77]"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreFilters(false)}
+                  className="primary-btn min-h-[38px] flex-1 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#F4F1DE] pt-3">
-            {[
-              { label: 'Under ₹500', min: '', max: '500' },
-              { label: '₹500 – ₹2,500', min: '500', max: '2500' },
-              { label: '₹2,500+', min: '2500', max: '' },
-              { label: 'Free', min: '0', max: '0' },
-            ].map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() =>
-                  setFilters((f) => ({ ...f, minPrice: preset.min, maxPrice: preset.max }))
-                }
-                className="font-price cursor-pointer rounded-full border border-[#D4C4A8] bg-[#F4F1DE]/70 px-3 py-1 text-xs font-semibold text-[#1B263B] transition hover:border-[#0D1B2A] hover:bg-[#0D1B2A] hover:text-[#F4F1DE]"
-              >
-                {preset.label}
-              </button>
-            ))}
+            {PRICE_PRESETS.map((preset) => {
+              const isPresetActive =
+                filters.minPrice === preset.min && filters.maxPrice === preset.max
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={isPresetActive}
+                  onClick={() =>
+                    setFilters((f) => ({
+                      ...f,
+                      minPrice: isPresetActive ? '' : preset.min,
+                      maxPrice: isPresetActive ? '' : preset.max,
+                    }))
+                  }
+                  className={`font-price cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    isPresetActive
+                      ? 'border-[#0D1B2A] bg-[#0D1B2A] text-[#F4F1DE]'
+                      : 'border-[#D4C4A8] bg-[#F4F1DE]/70 text-[#1B263B] hover:border-[#0D1B2A]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              )
+            })}
           </div>
         </section>
       )}
 
       {/* Spotlight Strip */}
-      {featuredSpotlight.length > 0 && !filters.query && filters.category === 'All' && (
+      {featuredSpotlight.length > 0 && !hasAnyFilterOrSearch && (
         <RevealSection className="mt-8">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[#0D1B2A]">Spotlight</h2>
@@ -365,18 +390,30 @@ export function HomeFeedPage() {
       )}
 
       {/* Main Marketplace Feed */}
-      <div id="marketplace-feed" className="mt-8 mb-4 flex items-center justify-between gap-2 scroll-mt-24">
-        <h2 className="font-display text-lg font-bold text-[#0D1B2A]">
-          {filters.category === 'All' ? 'Listings' : filters.category}
-          <span className="font-price ml-2 rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-2.5 py-0.5 text-xs font-semibold text-[#415A77]">
-            {filteredListings.length}
-          </span>
-        </h2>
+      <div id="marketplace-feed" className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-2 scroll-mt-24">
+        <div className="flex items-center gap-2.5">
+          {hasAnyFilterOrSearch && (
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-3.5 py-1 text-xs font-semibold text-[#0D1B2A] transition hover:border-[#415A77] hover:bg-[#F4F1DE]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              All Listings
+            </button>
+          )}
+          <h2 className="font-display text-lg font-bold text-[#0D1B2A]">
+            {filters.category === 'All' ? 'Listings' : filters.category}
+            <span className="font-price ml-2 rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-2.5 py-0.5 text-xs font-semibold text-[#415A77]">
+              {filteredListings.length}
+            </span>
+          </h2>
+        </div>
 
-        {(activeFilterCount > 0 || filters.query.trim()) && (
+        {hasAnyFilterOrSearch && (
           <button
             type="button"
-            onClick={() => setFilters(INITIAL_FILTERS)}
+            onClick={handleResetAll}
             className="cursor-pointer text-xs font-semibold text-[#415A77] hover:text-[#0D1B2A] hover:underline"
           >
             Clear filters
@@ -403,10 +440,10 @@ export function HomeFeedPage() {
           </p>
           <button
             type="button"
-            onClick={() => setFilters(INITIAL_FILTERS)}
+            onClick={handleResetAll}
             className="primary-btn mt-5 min-h-[40px] cursor-pointer rounded-full px-5 py-2 text-sm font-semibold"
           >
-            Reset Filters
+            Back to All Listings
           </button>
         </div>
       ) : (

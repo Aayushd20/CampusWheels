@@ -2,6 +2,7 @@ import { Check, Edit3, GraduationCap, Mail, MapPin, Package, ShieldCheck, Users 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AvatarBadge } from '../components/AvatarBadge'
+import { BackButton } from '../components/BackButton'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
 import type { UserProfile } from '../types/marketplace'
@@ -56,6 +57,9 @@ export function UserPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <GraduationCap className="mx-auto h-10 w-10 text-[#2563EB]" />
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -104,6 +108,7 @@ export function UserPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <BackButton />
       {/* User Profile Header Card */}
       <section className="minimal-card rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">

@@ -1,6 +1,7 @@
 import { BookOpen, Bookmark, Layers, Package } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BackButton } from '../components/BackButton'
 import { ListingCard } from '../components/ListingCard'
 import { useMarketplace } from '../context/MarketplaceContext'
 
@@ -25,6 +26,7 @@ export function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <BackButton />
       {/* RSCOE Library Header */}
       <section className="minimal-card rounded-2xl p-6 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">

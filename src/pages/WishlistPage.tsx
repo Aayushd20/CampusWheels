@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BackButton } from '../components/BackButton'
 import { ListingCard } from '../components/ListingCard'
 import { useMarketplace } from '../context/MarketplaceContext'
 
@@ -9,6 +10,9 @@ export function WishlistPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <Heart className="mx-auto h-10 w-10 text-[#475569]" />
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -32,6 +36,7 @@ export function WishlistPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <BackButton />
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0F172A] sm:text-3xl">

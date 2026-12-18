@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AvatarBadge } from '../components/AvatarBadge'
+import { BackButton } from '../components/BackButton'
 import { formatPrice, formatTimeAgo } from '../constants/marketplace'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
@@ -56,6 +57,9 @@ export function AdminPage() {
   if (!user?.is_admin) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -171,6 +175,7 @@ export function AdminPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <BackButton />
       {/* Minimalist Moderation Header */}
       <div className="minimal-card rounded-2xl p-6 sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

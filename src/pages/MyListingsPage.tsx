@@ -1,6 +1,7 @@
 import { CheckCircle2, Edit3, Package, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BackButton } from '../components/BackButton'
 import { formatPrice, formatTimeAgo, getCategoryMeta } from '../constants/marketplace'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
@@ -13,6 +14,9 @@ export function MyListingsPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <Package className="mx-auto h-10 w-10 text-[#475569]" />
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -63,6 +67,7 @@ export function MyListingsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <BackButton />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0F172A] sm:text-3xl">

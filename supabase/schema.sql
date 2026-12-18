@@ -203,8 +203,14 @@ create policy "Public read allowed domains" on public.allowed_email_domains
   for select using (true);
 
 -- Policies: profiles
-create policy "Anyone signed in can view profiles" on public.profiles
-  for select using (auth.role() = 'authenticated');
+drop policy if exists "Anyone signed in can view profiles" on public.profiles;
+drop policy if exists "Anyone can view profiles" on public.profiles;
+create policy "Anyone can view profiles" on public.profiles
+  for select using (true);
+
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile" on public.profiles
+  for insert with check (auth.uid() = id);
 
 create policy "Users can update own profile fields" on public.profiles
   for update using (auth.uid() = id and public.is_current_user_active())
@@ -343,7 +349,46 @@ create policy "Owners or admins delete listing images" on storage.objects
     )
   );
 
--- 11. Realtime publications for live chat and listings
-alter publication supabase_realtime add table public.messages;
-alter publication supabase_realtime add table public.conversations;
-alter publication supabase_realtime add table public.listings;
+-- 11. Realtime publications for live chat, listings, wishlists & profiles
+alter table public.listings replica identity full;
+alter table public.conversations replica identity full;
+alter table public.messages replica identity full;
+alter table public.wishlists replica identity full;
+alter table public.profiles replica identity full;
+alter table public.reports replica identity full;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.messages;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.conversations;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.listings;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.wishlists;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.profiles;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.reports;
+exception when duplicate_object then null;
+end $$;

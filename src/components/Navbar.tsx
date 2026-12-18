@@ -23,6 +23,7 @@ export function Navbar() {
     unreadCount,
     wishlistIds,
     demoProfiles,
+    resetFeedFilters,
     switchDemoUser,
     resetDemo,
     signOut,
@@ -67,7 +68,7 @@ export function Navbar() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" onClick={resetFeedFilters} className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0D1B2A] via-[#1B263B] to-[#415A77] text-[#F4F1DE] shadow-[0_6px_14px_-4px_rgba(13,27,42,0.42)]">
                 <Bike className="h-5 w-5" />
               </div>
@@ -90,7 +91,7 @@ export function Navbar() {
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-0.5 rounded-full border border-[#D4C4A8] bg-[#F4F1DE]/75 p-1"
           >
-            <NavLink to="/" end className={navLinkClass}>
+            <NavLink to="/" end onClick={resetFeedFilters} className={navLinkClass}>
               <Compass className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
               Explore
             </NavLink>
@@ -102,7 +103,7 @@ export function Navbar() {
               <Heart className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
               Wishlist
               {wishlistIds.length > 0 && (
-                <span className="font-price rounded-full bg-[#E2E8F0] px-1.5 py-0.2 text-[10px] font-semibold text-[#0F172A]">
+                <span className="font-price rounded-full bg-[#D4C4A8] px-1.5 py-0.2 text-[10px] font-semibold text-[#0D1B2A]">
                   {wishlistIds.length}
                 </span>
               )}
@@ -111,7 +112,7 @@ export function Navbar() {
               <MessageCircle className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
               Inbox
               {unreadCount > 0 && (
-                <span className="font-price rounded-full bg-[#2563EB] px-1.5 py-0.2 text-[10px] font-semibold text-white">
+                <span className="font-price rounded-full bg-[#415A77] px-1.5 py-0.2 text-[10px] font-semibold text-[#F4F1DE]">
                   {unreadCount}
                 </span>
               )}
@@ -174,9 +175,15 @@ export function Navbar() {
                         {user.full_name}
                       </p>
                       <p className="truncate text-xs text-[#64748B]">{user.email}</p>
-                      <span className="mt-1.5 inline-block rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
-                        {user.dorm_or_major}
-                      </span>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-block rounded-full bg-[#F4F1DE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B263B]">
+                          {user.dorm_or_major}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#778D7A]/40 bg-[#778D7A]/15 px-2 py-0.5 text-[10px] font-semibold text-[#0D1B2A]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
+                          {isLiveSupabase ? 'Cloud Live' : 'Demo'}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Quick links for mobile/tablet */}
@@ -310,7 +317,7 @@ export function Navbar() {
         aria-label="Mobile bottom navigation"
         className="fixed inset-x-0 bottom-0 z-40 flex items-center border-t border-[#E2E8F0] bg-white/95 px-2 pb-safe backdrop-blur-md lg:hidden"
       >
-        <NavLink to="/" end className={mobileTabClass}>
+        <NavLink to="/" end onClick={resetFeedFilters} className={mobileTabClass}>
           <Compass className="h-5 w-5" />
           <span>Explore</span>
         </NavLink>

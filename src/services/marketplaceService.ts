@@ -142,10 +142,31 @@ export const marketplaceService = {
       .from('profiles')
       .select('*')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
 
-    if (error || !data) return null
-    return data as UserProfile
+    if (!error && data) return data as UserProfile
+
+    // Auto-heal profile if user exists in Auth before trigger was installed
+    if (user.email) {
+      const email = user.email.toLowerCase()
+      const meta = (user.user_metadata ?? {}) as Record<string, string>
+      const fallbackProfile = {
+        id: user.id,
+        email,
+        full_name: meta.full_name?.trim() || email.split('@')[0],
+        campus_name: meta.campus_name?.trim() || inferCampusFromEmail(email),
+        dorm_or_major: meta.dorm_or_major?.trim() || 'Student',
+        avatar_color: getPaletteColor(email),
+      }
+      const { data: created } = await supabase!
+        .from('profiles')
+        .upsert(fallbackProfile, { onConflict: 'id' })
+        .select('*')
+        .maybeSingle()
+      if (created) return created as UserProfile
+    }
+
+    return null
   },
 
   async signUpWithCollegeEmail(params: {
@@ -748,10 +769,13 @@ export const marketplaceService = {
     }
 
     const channel = supabase!
-      .channel('quadpop-realtime')
+      .channel(`campuswheels-rt-${crypto.randomUUID()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wishlists' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, onChange)
       .subscribe()
 
     return () => {

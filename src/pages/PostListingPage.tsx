@@ -1,6 +1,7 @@
 import { Camera, ImagePlus, MapPin, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackButton } from '../components/BackButton'
 import { CATEGORIES, CONDITIONS } from '../constants/marketplace'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
@@ -64,6 +65,9 @@ export function PostListingPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <p className="text-4xl">🎓</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -193,6 +197,7 @@ export function PostListingPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <BackButton />
       <div className="minimal-card rounded-2xl p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3 border-b border-[#F1F5F9] pb-5">
           <div>

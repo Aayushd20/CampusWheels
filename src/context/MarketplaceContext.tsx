@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -27,6 +28,8 @@ interface MarketplaceContextValue {
   unreadCount: number
   demoProfiles: UserProfile[]
   toasts: ToastMessage[]
+  feedResetTick: number
+  resetFeedFilters: () => void
   notify: (text: string, tone?: ToastMessage['tone']) => void
   dismissToast: (id: string) => void
   refreshAll: () => Promise<void>
@@ -46,8 +49,14 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [demoProfiles, setDemoProfiles] = useState<UserProfile[]>([])
   const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const [feedResetTick, setFeedResetTick] = useState(0)
+  const syncTimerRef = useRef<number | null>(null)
 
   const isLiveSupabase = marketplaceService.isLiveSupabase()
+
+  const resetFeedFilters = useCallback(() => {
+    setFeedResetTick((t) => t + 1)
+  }, [])
 
   const notify = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = crypto.randomUUID()
@@ -87,14 +96,22 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     }
   }, [isLiveSupabase, notify])
 
+  const scheduleRefresh = useCallback(() => {
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current)
+    }
+    syncTimerRef.current = window.setTimeout(() => {
+      syncTimerRef.current = null
+      void refreshAll()
+    }, 120)
+  }, [refreshAll])
+
   useEffect(() => {
     void refreshAll()
   }, [refreshAll])
 
   useEffect(() => {
-    const unsubscribeRealtime = marketplaceService.subscribeToRealtime(() => {
-      void refreshAll()
-    })
+    const unsubscribeRealtime = marketplaceService.subscribeToRealtime(scheduleRefresh)
 
     let unsubscribeAuth: (() => void) | undefined
     if (isLiveSupabase && supabase) {
@@ -104,11 +121,28 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       unsubscribeAuth = () => data.subscription.unsubscribe()
     }
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshAll()
+      }
+    }
+    const handleFocus = () => {
+      void refreshAll()
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('focus', handleFocus)
+
     return () => {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current)
+      }
       unsubscribeRealtime()
       unsubscribeAuth?.()
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('focus', handleFocus)
     }
-  }, [isLiveSupabase, refreshAll])
+  }, [isLiveSupabase, refreshAll, scheduleRefresh])
 
   const toggleWishlist = useCallback(
     async (listingId: string) => {
@@ -177,6 +211,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       unreadCount,
       demoProfiles,
       toasts,
+      feedResetTick,
+      resetFeedFilters,
       notify,
       dismissToast,
       refreshAll,
@@ -195,6 +231,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       unreadCount,
       demoProfiles,
       toasts,
+      feedResetTick,
+      resetFeedFilters,
       notify,
       dismissToast,
       refreshAll,

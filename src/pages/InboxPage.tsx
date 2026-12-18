@@ -2,6 +2,7 @@ import { ArrowLeft, ExternalLink, MessageCircle, Send } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AvatarBadge } from '../components/AvatarBadge'
+import { BackButton } from '../components/BackButton'
 import { formatPrice, formatTimeAgo } from '../constants/marketplace'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
@@ -59,6 +60,9 @@ export function InboxPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-14 text-center">
+        <div className="text-left">
+          <BackButton />
+        </div>
         <div className="minimal-card rounded-2xl p-8">
           <p className="text-4xl">💬</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-[#0F172A]">
@@ -107,6 +111,7 @@ export function InboxPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <BackButton />
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0D1B2A] sm:text-3xl">
