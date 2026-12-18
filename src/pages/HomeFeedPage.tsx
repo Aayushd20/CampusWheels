@@ -91,12 +91,7 @@ export function HomeFeedPage() {
         <GraffitiWallBackdrop variant="home" />
 
         <div className="relative z-10 max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1 text-xs font-semibold text-[#1B263B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
-            <span className="font-price">{availableListings.length}</span> active · RSCOE
-          </span>
-
-          <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold leading-tight text-[#0D1B2A] sm:text-5xl">
             CampusWheels{' '}
             <span className="bg-gradient-to-r from-[#0D1B2A] via-[#415A77] to-[#778D7A] bg-clip-text text-transparent">
               RSCOE
