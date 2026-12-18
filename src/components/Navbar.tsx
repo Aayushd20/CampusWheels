@@ -9,6 +9,7 @@ import {
   Plus,
   RotateCcw,
   ShieldAlert,
+  ShoppingCart,
   User as UserIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -22,6 +23,7 @@ export function Navbar() {
     isLiveSupabase,
     unreadCount,
     wishlistIds,
+    cartCount,
     demoProfiles,
     resetFeedFilters,
     switchDemoUser,
@@ -51,7 +53,7 @@ export function Navbar() {
   }, [menuOpen])
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all xl:px-3.5 xl:py-2 xl:text-sm ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all xl:px-3 xl:py-2 xl:text-[13px] ${
       isActive
         ? 'bg-gradient-to-r from-[#0D1B2A] via-[#1B263B] to-[#415A77] text-[#F4F1DE] shadow-[0_6px_14px_-4px_rgba(13,27,42,0.42)]'
         : 'text-[#1B263B] hover:bg-[#F4F1DE] hover:text-[#0D1B2A]'
@@ -68,12 +70,12 @@ export function Navbar() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <Link to="/" onClick={resetFeedFilters} className="flex items-center gap-2.5">
+            <Link to="/" onClick={resetFeedFilters} className="flex items-center gap-2">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0D1B2A] via-[#1B263B] to-[#415A77] text-[#F4F1DE] shadow-[0_6px_14px_-4px_rgba(13,27,42,0.42)]">
                 <Bike className="h-5 w-5" />
               </div>
               <div className="whitespace-nowrap">
-                <span className="font-display text-lg font-bold tracking-tight text-[#0D1B2A] sm:text-xl">
+                <span className="font-display text-lg font-bold tracking-tight text-[#0D1B2A]">
                   Campus
                   <span className="bg-gradient-to-r from-[#1B263B] via-[#415A77] to-[#778D7A] bg-clip-text text-transparent">
                     Wheels
@@ -86,21 +88,21 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Center Navigation: Capsule Bar with Your Library & User tabs */}
+          {/* Center Navigation: Capsule Bar with Cart, Your Library & User tabs */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-0.5 rounded-full border border-[#D4C4A8] bg-[#F4F1DE]/75 p-1"
           >
             <NavLink to="/" end onClick={resetFeedFilters} className={navLinkClass}>
-              <Compass className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+              <Compass className="h-3.5 w-3.5" />
               Explore
             </NavLink>
             <NavLink to="/library" className={navLinkClass}>
-              <BookOpen className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+              <BookOpen className="h-3.5 w-3.5" />
               Your Library
             </NavLink>
             <NavLink to="/wishlist" className={navLinkClass}>
-              <Heart className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+              <Heart className="h-3.5 w-3.5" />
               Wishlist
               {wishlistIds.length > 0 && (
                 <span className="font-price rounded-full bg-[#D4C4A8] px-1.5 py-0.2 text-[10px] font-semibold text-[#0D1B2A]">
@@ -108,8 +110,17 @@ export function Navbar() {
                 </span>
               )}
             </NavLink>
+            <NavLink to="/cart" className={navLinkClass}>
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Cart
+              {cartCount > 0 && (
+                <span className="font-price rounded-full bg-[#778D7A] px-1.5 py-0.2 text-[10px] font-semibold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </NavLink>
             <NavLink to="/inbox" className={navLinkClass}>
-              <MessageCircle className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+              <MessageCircle className="h-3.5 w-3.5" />
               Inbox
               {unreadCount > 0 && (
                 <span className="font-price rounded-full bg-[#415A77] px-1.5 py-0.2 text-[10px] font-semibold text-[#F4F1DE]">
@@ -118,16 +129,16 @@ export function Navbar() {
               )}
             </NavLink>
             <NavLink to="/my-listings" className={navLinkClass}>
-              <Package className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
-              My Listings
+              <Package className="h-3.5 w-3.5" />
+              Listings
             </NavLink>
             <NavLink to="/user" className={navLinkClass}>
-              <UserIcon className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+              <UserIcon className="h-3.5 w-3.5" />
               User
             </NavLink>
             {user?.is_admin && (
               <NavLink to="/admin" className={navLinkClass}>
-                <ShieldAlert className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+                <ShieldAlert className="h-3.5 w-3.5" />
                 Admin
               </NavLink>
             )}
@@ -135,9 +146,23 @@ export function Navbar() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
+            {/* Compact Cart icon on tablet/mobile header */}
+            <Link
+              to="/cart"
+              aria-label="Open Cart"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#D4C4A8] bg-[#FFFEF9] text-[#0D1B2A] lg:hidden"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="font-price absolute -top-1 -right-1 rounded-full bg-[#0D1B2A] px-1.5 text-[10px] font-bold text-[#F4F1DE]">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
             <Link
               to="/post"
-              className="primary-btn inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold sm:text-sm xl:px-4"
+              className="primary-btn inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold sm:text-sm"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Sell Item</span>
@@ -152,14 +177,14 @@ export function Navbar() {
                   aria-haspopup="menu"
                   aria-label="Open account menu"
                   onClick={() => setMenuOpen((o) => !o)}
-                  className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-white py-1 pr-2.5 pl-1 transition hover:border-[#94A3B8]"
+                  className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[#D4C4A8] bg-white py-1 pr-2.5 pl-1 transition hover:border-[#415A77]"
                 >
                   <AvatarBadge profile={user} size="sm" />
                   <div className="hidden xl:block text-left">
-                    <p className="max-w-[100px] truncate text-xs font-semibold text-[#0F172A]">
+                    <p className="max-w-[92px] truncate text-xs font-semibold text-[#0D1B2A]">
                       {user.full_name}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">
+                    <p className="text-[10px] font-semibold text-[#415A77]">
                       {user.is_admin ? 'Admin' : user.campus_name}
                     </p>
                   </div>
@@ -170,11 +195,11 @@ export function Navbar() {
                     role="menu"
                     className="minimal-card absolute right-0 mt-2 w-72 rounded-2xl p-3.5 z-50 shadow-lg"
                   >
-                    <div className="border-b border-[#E2E8F0] pb-3">
-                      <p className="font-display text-sm font-bold text-[#0F172A]">
+                    <div className="border-b border-[#D4C4A8]/70 pb-3">
+                      <p className="font-display text-sm font-bold text-[#0D1B2A]">
                         {user.full_name}
                       </p>
-                      <p className="truncate text-xs text-[#64748B]">{user.email}</p>
+                      <p className="truncate text-xs text-[#415A77]">{user.email}</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <span className="inline-block rounded-full bg-[#F4F1DE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B263B]">
                           {user.dorm_or_major}
@@ -194,7 +219,7 @@ export function Navbar() {
                           setMenuOpen(false)
                           navigate('/library')
                         }}
-                        className="min-h-[38px] rounded-xl bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+                        className="min-h-[38px] rounded-xl bg-[#F4F1DE]/70 px-3 py-1.5 text-left text-xs font-semibold text-[#0D1B2A]"
                       >
                         Your Library
                       </button>
@@ -202,11 +227,11 @@ export function Navbar() {
                         type="button"
                         onClick={() => {
                           setMenuOpen(false)
-                          navigate('/user')
+                          navigate('/cart')
                         }}
-                        className="min-h-[38px] rounded-xl bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+                        className="min-h-[38px] rounded-xl bg-[#F4F1DE]/70 px-3 py-1.5 text-left text-xs font-semibold text-[#0D1B2A]"
                       >
-                        User Profile
+                        Cart ({cartCount})
                       </button>
                       <button
                         type="button"
@@ -214,7 +239,7 @@ export function Navbar() {
                           setMenuOpen(false)
                           navigate('/wishlist')
                         }}
-                        className="min-h-[38px] rounded-xl bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+                        className="min-h-[38px] rounded-xl bg-[#F4F1DE]/70 px-3 py-1.5 text-left text-xs font-semibold text-[#0D1B2A]"
                       >
                         Wishlist ({wishlistIds.length})
                       </button>
@@ -224,7 +249,7 @@ export function Navbar() {
                           setMenuOpen(false)
                           navigate('/my-listings')
                         }}
-                        className="min-h-[38px] rounded-xl bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+                        className="min-h-[38px] rounded-xl bg-[#F4F1DE]/70 px-3 py-1.5 text-left text-xs font-semibold text-[#0D1B2A]"
                       >
                         My Listings
                       </button>
@@ -235,7 +260,7 @@ export function Navbar() {
                             setMenuOpen(false)
                             navigate('/admin')
                           }}
-                          className="col-span-2 min-h-[38px] rounded-xl bg-[#EFF6FF] px-3 py-1.5 text-left text-xs font-semibold text-[#1D4ED8] hover:bg-blue-100"
+                          className="col-span-2 min-h-[38px] rounded-xl bg-[#0D1B2A] px-3 py-1.5 text-left text-xs font-semibold text-[#F4F1DE]"
                         >
                           Admin Safety Panel
                         </button>
@@ -243,8 +268,8 @@ export function Navbar() {
                     </div>
 
                     {!isLiveSupabase && demoProfiles.length > 0 && (
-                      <div className="my-2.5 border-t border-[#E2E8F0] pt-2.5">
-                        <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                      <div className="my-2.5 border-t border-[#D4C4A8]/70 pt-2.5">
+                        <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#415A77]">
                           Switch RSCOE Demo Account
                         </p>
                         <div className="space-y-1">
@@ -259,10 +284,10 @@ export function Navbar() {
                               }}
                               className={`flex min-h-[36px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs font-semibold transition ${
                                 p.id === user.id
-                                  ? 'bg-[#0F172A] text-white'
+                                  ? 'bg-[#0D1B2A] text-[#F4F1DE]'
                                   : p.is_blocked
                                     ? 'cursor-not-allowed bg-slate-50 text-slate-400 line-through'
-                                    : 'text-[#334155] hover:bg-[#F1F5F9]'
+                                    : 'text-[#1B263B] hover:bg-[#F4F1DE]'
                               }`}
                             >
                               <span className="truncate">{p.full_name}</span>
@@ -278,7 +303,7 @@ export function Navbar() {
                             setMenuOpen(false)
                             void resetDemo()
                           }}
-                          className="mt-2.5 flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                          className="mt-2.5 flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D4C4A8] bg-[#F4F1DE]/70 py-1.5 text-xs font-semibold text-[#1B263B] hover:border-[#415A77]"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           Reset Demo Data
@@ -303,7 +328,7 @@ export function Navbar() {
             ) : (
               <Link
                 to="/auth"
-                className="inline-flex min-h-[38px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-4 py-1.5 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[38px] shrink-0 items-center whitespace-nowrap rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-4 py-1.5 text-sm font-semibold text-[#0D1B2A] hover:border-[#415A77]"
               >
                 Log In
               </Link>
@@ -315,7 +340,7 @@ export function Navbar() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center border-t border-[#E2E8F0] bg-white/95 px-2 pb-safe backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center border-t border-[#D4C4A8] bg-[#FFFEF9]/95 px-2 pb-safe backdrop-blur-md lg:hidden"
       >
         <NavLink to="/" end onClick={resetFeedFilters} className={mobileTabClass}>
           <Compass className="h-5 w-5" />
@@ -325,15 +350,22 @@ export function Navbar() {
           <BookOpen className="h-5 w-5" />
           <span>Library</span>
         </NavLink>
-        <NavLink to="/post" className={mobileTabClass}>
-          <Plus className="h-5 w-5 text-[#2563EB]" />
-          <span className="text-[#2563EB]">Sell</span>
+        <NavLink to="/cart" className={mobileTabClass}>
+          <div className="relative">
+            <ShoppingCart className="h-5 w-5" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-2 rounded-full bg-[#0D1B2A] px-1 text-[9px] font-bold text-[#F4F1DE]">
+                {cartCount}
+              </span>
+            )}
+          </div>
+          <span>Cart</span>
         </NavLink>
         <NavLink to="/inbox" className={mobileTabClass}>
           <div className="relative">
             <MessageCircle className="h-5 w-5" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-2 rounded-full bg-[#2563EB] px-1 text-[9px] font-bold text-white">
+              <span className="absolute -top-1 -right-2 rounded-full bg-[#415A77] px-1 text-[9px] font-bold text-[#F4F1DE]">
                 {unreadCount}
               </span>
             )}

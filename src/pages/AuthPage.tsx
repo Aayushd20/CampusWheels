@@ -1,6 +1,7 @@
-import { CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { BackButton } from '../components/BackButton'
 import { GraffitiWallBackdrop } from '../components/CampusGraffitiArt'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { marketplaceService } from '../services/marketplaceService'
@@ -44,9 +45,7 @@ export function AuthPage() {
           dormOrMajor,
         })
         if (result.needsEmailConfirmation) {
-          setConfirmationMsg(
-            'Verification link sent. Confirm your email, then sign in.'
-          )
+          setConfirmationMsg('Verification link sent. Confirm your email, then sign in.')
         } else {
           await refreshAll()
           notify('Welcome to CampusWheels!', 'success')
@@ -66,15 +65,17 @@ export function AuthPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <BackButton />
+
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-        {/* Left minimal editorial card with single rotating Jordan silhouette */}
-        <div className="minimal-card relative overflow-hidden rounded-3xl p-7 sm:p-10 lg:col-span-7">
+        {/* Left animated showcase card */}
+        <div className="minimal-card animate-fade-up relative overflow-hidden rounded-3xl p-7 sm:p-10 lg:col-span-7">
           <GraffitiWallBackdrop variant="auth" />
 
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4C4A8] bg-[#F4F1DE] px-3 py-1 text-xs font-semibold text-[#1B263B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#778D7A]" />
+            <span className="animate-pulse-soft inline-flex items-center gap-2 rounded-full border border-[#D4C4A8] bg-[#F4F1DE] px-3.5 py-1 text-xs font-semibold text-[#0D1B2A]">
+              <span className="h-2 w-2 rounded-full bg-[#778D7A]" />
               RSCOE Student Marketplace
             </span>
 
@@ -86,24 +87,63 @@ export function AuthPage() {
             </h1>
 
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#415A77] sm:text-base">
-              Verified college emails only. Trade sneakers, bikes, textbooks, and gear on campus.
+              Verified college emails only. Discover sneakers, bikes, electronics, and books across campus.
             </p>
 
-            <div className="mt-6 space-y-2.5 text-sm font-medium text-[#1B263B]">
+            {/* Floating animated campus item previews */}
+            <div className="mt-7 grid grid-cols-3 gap-3">
+              <div className="animate-float-slow rounded-2xl border border-[#D4C4A8] bg-[#FFFEF9]/95 p-2.5 shadow-sm">
+                <img
+                  src="/images/jordans.jpg"
+                  alt="Air Jordan 1"
+                  className="aspect-[4/3] w-full rounded-xl object-cover"
+                />
+                <p className="mt-2 truncate font-display text-xs font-bold text-[#0D1B2A]">
+                  Air Jordan 1
+                </p>
+                <p className="font-price text-[11px] font-semibold text-[#415A77]">₹7,800</p>
+              </div>
+
+              <div className="animate-float-reverse rounded-2xl border border-[#D4C4A8] bg-[#FFFEF9]/95 p-2.5 shadow-sm">
+                <img
+                  src="/images/keyboard.jpg"
+                  alt="Keychron K2"
+                  className="aspect-[4/3] w-full rounded-xl object-cover"
+                />
+                <p className="mt-2 truncate font-display text-xs font-bold text-[#0D1B2A]">
+                  Keychron K2
+                </p>
+                <p className="font-price text-[11px] font-semibold text-[#415A77]">₹3,499</p>
+              </div>
+
+              <div className="animate-float-slow rounded-2xl border border-[#D4C4A8] bg-[#FFFEF9]/95 p-2.5 shadow-sm">
+                <img
+                  src="/images/bike.jpg"
+                  alt="Trek FX2 Bike"
+                  className="aspect-[4/3] w-full rounded-xl object-cover"
+                />
+                <p className="mt-2 truncate font-display text-xs font-bold text-[#0D1B2A]">
+                  Trek FX2 Bike
+                </p>
+                <p className="font-price text-[11px] font-semibold text-[#415A77]">₹9,500</p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#1B263B]">
               {[
-                `Verified domains (${allowedPatterns.slice(0, 4).join(', ')})`,
-                'Direct real-time buyer & seller chat',
-                'Safe public campus meetups',
+                `Verified domains (${allowedPatterns.slice(0, 3).join(', ')})`,
+                'Real-time chat & cart',
+                'Safe RSCOE campus pickup',
               ].map((line) => (
-                <div key={line} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#778D7A]" />
+                <div key={line} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#778D7A]" />
                   <span>{line}</span>
                 </div>
               ))}
             </div>
 
             {!isLiveSupabase && demoProfiles.length > 0 && (
-              <div className="mt-8 border-t border-[#D4C4A8]/70 pt-5">
+              <div className="mt-6 border-t border-[#D4C4A8]/70 pt-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#415A77]">
                   Quick Demo Sign-In
                 </p>
@@ -117,7 +157,7 @@ export function AuthPage() {
                         onClick={() => {
                           void switchDemoUser(p.id).then(() => navigate('/'))
                         }}
-                        className="min-h-[36px] cursor-pointer rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-3.5 py-1 text-xs font-semibold text-[#0D1B2A] transition hover:border-[#415A77] hover:bg-[#F4F1DE]"
+                        className="min-h-[36px] cursor-pointer rounded-full border border-[#D4C4A8] bg-[#FFFEF9] px-3.5 py-1 text-xs font-semibold text-[#0D1B2A] transition hover:-translate-y-0.5 hover:border-[#415A77] hover:bg-[#F4F1DE]"
                       >
                         {p.full_name} {p.is_admin ? '(Admin)' : ''}
                       </button>
@@ -128,8 +168,8 @@ export function AuthPage() {
           </div>
         </div>
 
-        {/* Right Auth Form Card */}
-        <div className="minimal-card rounded-3xl p-6 sm:p-8 lg:col-span-5">
+        {/* Right animated Auth Form Card */}
+        <div className="minimal-card animate-fade-up-delay rounded-3xl p-6 sm:p-8 lg:col-span-5">
           <div className="flex rounded-full border border-[#D4C4A8] bg-[#F4F1DE] p-1">
             <button
               type="button"
@@ -137,7 +177,7 @@ export function AuthPage() {
                 setMode('signup')
                 setError(null)
               }}
-              className={`min-h-[40px] flex-1 cursor-pointer rounded-full py-2 text-sm font-semibold transition ${
+              className={`min-h-[40px] flex-1 cursor-pointer rounded-full py-2 text-sm font-semibold transition-all duration-200 ${
                 mode === 'signup'
                   ? 'bg-gradient-to-r from-[#0D1B2A] via-[#1B263B] to-[#415A77] text-[#F4F1DE] shadow-sm'
                   : 'text-[#1B263B] hover:text-[#0D1B2A]'
@@ -151,7 +191,7 @@ export function AuthPage() {
                 setMode('login')
                 setError(null)
               }}
-              className={`min-h-[40px] flex-1 cursor-pointer rounded-full py-2 text-sm font-semibold transition ${
+              className={`min-h-[40px] flex-1 cursor-pointer rounded-full py-2 text-sm font-semibold transition-all duration-200 ${
                 mode === 'login'
                   ? 'bg-gradient-to-r from-[#0D1B2A] via-[#1B263B] to-[#415A77] text-[#F4F1DE] shadow-sm'
                   : 'text-[#1B263B] hover:text-[#0D1B2A]'
@@ -161,7 +201,7 @@ export function AuthPage() {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form key={mode} onSubmit={handleSubmit} className="animate-fade-up mt-6 space-y-4">
             {mode === 'signup' && (
               <>
                 <div>
@@ -227,13 +267,12 @@ export function AuthPage() {
               </div>
               {emailCheck && (
                 <p
-                  className={`mt-1.5 text-xs font-semibold ${
+                  className={`mt-1.5 flex items-center gap-1 text-xs font-semibold ${
                     emailCheck.valid ? 'text-[#445947]' : 'text-rose-700'
                   }`}
                 >
-                  {emailCheck.valid
-                    ? `Verified: @${emailCheck.domain}`
-                    : emailCheck.reason}
+                  {emailCheck.valid && <ShieldCheck className="h-3.5 w-3.5" />}
+                  {emailCheck.valid ? `Verified: @${emailCheck.domain}` : emailCheck.reason}
                 </p>
               )}
             </div>
@@ -292,11 +331,7 @@ export function AuthPage() {
               disabled={submitting}
               className="primary-btn min-h-[44px] w-full cursor-pointer rounded-full py-2.5 text-sm font-semibold disabled:opacity-60"
             >
-              {submitting
-                ? 'Please wait...'
-                : mode === 'signup'
-                  ? 'Continue'
-                  : 'Sign In'}
+              {submitting ? 'Please wait...' : mode === 'signup' ? 'Continue' : 'Sign In'}
             </button>
           </form>
         </div>

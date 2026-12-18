@@ -118,7 +118,7 @@ export function LibraryPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {shownItems.map((item) => (
               <ListingCard key={item.id} listing={item} />
             ))}

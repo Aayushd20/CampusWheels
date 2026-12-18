@@ -422,11 +422,11 @@ export function HomeFeedPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, idx) => (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-80 animate-pulse rounded-2xl border border-[#D4C4A8] bg-[#FFFEF9]"
+              className="h-96 animate-pulse rounded-2xl border border-[#D4C4A8] bg-[#FFFEF9]"
             />
           ))}
         </div>
@@ -447,7 +447,7 @@ export function HomeFeedPage() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredListings.map((item) => (
             <ListingCard key={item.id} listing={item} />
           ))}

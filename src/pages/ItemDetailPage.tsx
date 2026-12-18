@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   MapPin,
   MessageCircle,
   RotateCcw,
+  ShoppingCart,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -27,7 +29,8 @@ import type { Listing } from '../types/marketplace'
 export function ItemDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { user, wishlistIds, toggleWishlist, refreshAll, notify } = useMarketplace()
+  const { user, wishlistIds, toggleWishlist, addToCart, isInCart, refreshAll, notify } =
+    useMarketplace()
 
   const [listing, setListing] = useState<Listing | null>(null)
   const [loading, setLoading] = useState(true)
@@ -360,31 +363,54 @@ export function ItemDetailPage() {
                 </>
               ) : (
                 <>
-                  <div className="flex gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      disabled={busy || isSold}
-                      onClick={() => void handleStartChat()}
-                      className="primary-btn flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={isSold}
+                      onClick={() => (isInCart(listing.id) ? navigate('/cart') : addToCart(listing))}
+                      className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        isInCart(listing.id)
+                          ? 'border-[#778D7A] bg-[#778D7A]/15 text-[#0D1B2A]'
+                          : 'border-[#D4C4A8] bg-[#F4F1DE] text-[#0D1B2A] hover:border-[#0D1B2A]'
+                      }`}
                     >
-                      <MessageCircle className="h-4 w-4" />
-                      {isSold ? 'Item Sold' : 'Chat with Seller'}
+                      {isInCart(listing.id) ? (
+                        <>
+                          <Check className="h-4 w-4 text-[#445947]" />
+                          Go to Cart
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="h-4 w-4" />
+                          {isSold ? 'Sold Out' : 'Add to Cart'}
+                        </>
+                      )}
                     </button>
 
                     <button
                       type="button"
-                      aria-pressed={isSaved}
-                      onClick={() => void toggleWishlist(listing.id)}
-                      className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
-                        isSaved
-                          ? 'border-rose-200 bg-rose-50 text-rose-600'
-                          : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]'
-                      }`}
+                      disabled={busy || isSold}
+                      onClick={() => void handleStartChat()}
+                      className="primary-btn flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
-                      {isSaved ? 'Saved' : 'Save'}
+                      <MessageCircle className="h-4 w-4" />
+                      {isSold ? 'Item Sold' : 'Chat Seller'}
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    aria-pressed={isSaved}
+                    onClick={() => void toggleWishlist(listing.id)}
+                    className={`flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                      isSaved
+                        ? 'border-rose-200 bg-rose-50 text-rose-600'
+                        : 'border-[#D4C4A8] bg-[#FFFEF9] text-[#0D1B2A] hover:bg-[#F4F1DE]'
+                    }`}
+                  >
+                    <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+                    {isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                  </button>
 
                   <button
                     type="button"

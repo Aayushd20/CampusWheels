@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabase'
 import { marketplaceService } from '../services/marketplaceService'
-import type { Conversation, Listing, UserProfile } from '../types/marketplace'
+import type { CartItem, Conversation, Listing, UserProfile } from '../types/marketplace'
 
 export interface ToastMessage {
   id: string
@@ -24,6 +24,8 @@ interface MarketplaceContextValue {
   isLiveSupabase: boolean
   listings: Listing[]
   wishlistIds: string[]
+  cartItems: CartItem[]
+  cartCount: number
   conversations: Conversation[]
   unreadCount: number
   demoProfiles: UserProfile[]
@@ -34,9 +36,36 @@ interface MarketplaceContextValue {
   dismissToast: (id: string) => void
   refreshAll: () => Promise<void>
   toggleWishlist: (listingId: string) => Promise<void>
+  addToCart: (listing: Listing) => void
+  removeFromCart: (listingId: string) => void
+  updateCartQty: (listingId: string, quantity: number) => void
+  clearCart: () => void
+  isInCart: (listingId: string) => boolean
   switchDemoUser: (userId: string) => Promise<void>
   resetDemo: () => Promise<void>
   signOut: () => Promise<void>
+}
+
+const CART_STORAGE_PREFIX = 'campuswheels_cart_v1_'
+
+function loadStoredCart(userId: string | null): CartItem[] {
+  try {
+    const key = `${CART_STORAGE_PREFIX}${userId ?? 'guest'}`
+    const raw = localStorage.getItem(key)
+    if (!raw) return []
+    return JSON.parse(raw) as CartItem[]
+  } catch {
+    return []
+  }
+}
+
+function saveStoredCart(userId: string | null, items: CartItem[]): void {
+  try {
+    const key = `${CART_STORAGE_PREFIX}${userId ?? 'guest'}`
+    localStorage.setItem(key, JSON.stringify(items))
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null)
@@ -46,6 +75,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [listings, setListings] = useState<Listing[]>([])
   const [wishlistIds, setWishlistIds] = useState<string[]>([])
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => loadStoredCart(null))
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [demoProfiles, setDemoProfiles] = useState<UserProfile[]>([])
   const [toasts, setToasts] = useState<ToastMessage[]>([])
@@ -88,6 +118,12 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       setListings(feed)
       setWishlistIds(wishlist)
       setConversations(convs)
+
+      // Keep cart synced with latest listing availability/prices
+      setCartItems(loadStoredCart(profile?.id ?? null).filter((ci) => {
+        const fresh = feed.find((f) => f.id === ci.listing.id)
+        return fresh ? fresh.status === 'available' : ci.listing.status === 'available'
+      }))
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load marketplace data'
       notify(message, 'error')
@@ -167,6 +203,72 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     [notify, user, wishlistIds]
   )
 
+  const addToCart = useCallback(
+    (listing: Listing) => {
+      if (listing.status === 'sold') {
+        notify('This item has already been sold.', 'error')
+        return
+      }
+      if (user && listing.seller_id === user.id) {
+        notify('You cannot add your own listing to cart.', 'info')
+        return
+      }
+      setCartItems((prev) => {
+        const existing = prev.find((item) => item.listing.id === listing.id)
+        const next = existing
+          ? prev.map((item) =>
+              item.listing.id === listing.id
+                ? { ...item, quantity: item.quantity + 1 }
+                : item
+            )
+          : [...prev, { listing, quantity: 1, addedAt: new Date().toISOString() }]
+        saveStoredCart(user?.id ?? null, next)
+        return next
+      })
+      notify(`Added "${listing.title}" to cart!`, 'success')
+    },
+    [notify, user]
+  )
+
+  const removeFromCart = useCallback(
+    (listingId: string) => {
+      setCartItems((prev) => {
+        const next = prev.filter((item) => item.listing.id !== listingId)
+        saveStoredCart(user?.id ?? null, next)
+        return next
+      })
+      notify('Removed from cart.', 'info')
+    },
+    [notify, user]
+  )
+
+  const updateCartQty = useCallback(
+    (listingId: string, quantity: number) => {
+      if (quantity <= 0) {
+        removeFromCart(listingId)
+        return
+      }
+      setCartItems((prev) => {
+        const next = prev.map((item) =>
+          item.listing.id === listingId ? { ...item, quantity } : item
+        )
+        saveStoredCart(user?.id ?? null, next)
+        return next
+      })
+    },
+    [removeFromCart, user]
+  )
+
+  const clearCart = useCallback(() => {
+    setCartItems([])
+    saveStoredCart(user?.id ?? null, [])
+  }, [user])
+
+  const isInCart = useCallback(
+    (listingId: string) => cartItems.some((item) => item.listing.id === listingId),
+    [cartItems]
+  )
+
   const switchDemoUser = useCallback(
     async (userId: string) => {
       try {
@@ -200,6 +302,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     [conversations]
   )
 
+  const cartCount = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    [cartItems]
+  )
+
   const value = useMemo<MarketplaceContextValue>(
     () => ({
       user,
@@ -207,6 +314,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       isLiveSupabase,
       listings,
       wishlistIds,
+      cartItems,
+      cartCount,
       conversations,
       unreadCount,
       demoProfiles,
@@ -217,6 +326,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       dismissToast,
       refreshAll,
       toggleWishlist,
+      addToCart,
+      removeFromCart,
+      updateCartQty,
+      clearCart,
+      isInCart,
       switchDemoUser,
       resetDemo,
       signOut,
@@ -227,6 +341,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       isLiveSupabase,
       listings,
       wishlistIds,
+      cartItems,
+      cartCount,
       conversations,
       unreadCount,
       demoProfiles,
@@ -237,6 +353,11 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       dismissToast,
       refreshAll,
       toggleWishlist,
+      addToCart,
+      removeFromCart,
+      updateCartQty,
+      clearCart,
+      isInCart,
       switchDemoUser,
       resetDemo,
       signOut,

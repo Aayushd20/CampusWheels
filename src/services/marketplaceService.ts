@@ -28,7 +28,7 @@ interface DemoStoreState {
   currentUserId: string | null
 }
 
-const DEMO_STORAGE_KEY = 'campuswheels_rscoe_v3'
+const DEMO_STORAGE_KEY = 'campuswheels_rscoe_v4'
 const DEMO_CHANNEL_NAME = 'quadpop_realtime_sync'
 const LOCAL_EVENT_NAME = 'quadpop-store-updated'
 

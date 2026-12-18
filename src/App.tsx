@@ -5,6 +5,7 @@ import { ToastStack } from './components/ToastStack'
 import { MarketplaceProvider } from './context/MarketplaceContext'
 import { AdminPage } from './pages/AdminPage'
 import { AuthPage } from './pages/AuthPage'
+import { CartPage } from './pages/CartPage'
 import { HomeFeedPage } from './pages/HomeFeedPage'
 import { InboxPage } from './pages/InboxPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
@@ -27,7 +28,7 @@ export function App() {
           <ScrollSyncDriver />
           <ScrollProgressBar />
           <Navbar />
-          <main className="flex-1">
+          <main className="relative z-10 flex-1">
             <Routes>
               <Route path="/" element={<HomeFeedPage />} />
               <Route path="/auth" element={<AuthPage />} />
@@ -35,6 +36,7 @@ export function App() {
               <Route path="/post" element={<PostListingPage />} />
               <Route path="/edit/:id" element={<PostListingPage />} />
               <Route path="/library" element={<LibraryPage />} />
+              <Route path="/cart" element={<CartPage />} />
               <Route path="/user" element={<UserPage />} />
               <Route path="/inbox" element={<InboxPage />} />
               <Route path="/inbox/:conversationId" element={<InboxPage />} />

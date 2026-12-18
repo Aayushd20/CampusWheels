@@ -96,3 +96,9 @@ export interface FeedFilters {
   includeSold: boolean
   sortBy: SortOption
 }
+
+export interface CartItem {
+  listing: Listing
+  quantity: number
+  addedAt: string
+}
